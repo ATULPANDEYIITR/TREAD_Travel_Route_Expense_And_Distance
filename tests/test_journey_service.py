@@ -66,3 +66,20 @@ def test_legacy_generic_record_cannot_override_its_identifier():
     record = generic.create({"id": "spoofed", "name": "record"})
     assert record["id"] != "spoofed"
     assert generic.get(record["id"])["id"] == record["id"]
+
+
+@pytest.mark.parametrize("payload", [None, [], "not-a-mapping"])
+def test_create_rejects_non_mapping_payloads(service, payload):
+    with pytest.raises(ValueError, match="mapping"):
+        service.create(payload)
+
+
+def test_create_many_rejects_non_mapping_items(service):
+    with pytest.raises(ValueError, match="mapping"):
+        service.create_many([None])
+    assert service.list() == []
+
+
+def test_update_rejects_non_mapping_payload(service):
+    with pytest.raises(ValueError, match="mapping"):
+        service.update("missing", None)

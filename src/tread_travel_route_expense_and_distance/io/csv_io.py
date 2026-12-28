@@ -47,14 +47,15 @@ def import_journeys_csv(service: JourneyService, source: str | Path, actor: str 
         if None in row:
             raise ValueError(f"CSV row {index} contains extra columns")
         for key in ("passengers", "duration_minutes"):
-            if row.get(key, "").strip() == "":
+            raw_value = row.get(key) or ""
+            if raw_value.strip() == "":
                 row[key] = None if key == "duration_minutes" else 1
-            elif key in row:
-                row[key] = int(row[key])
+            else:
+                row[key] = int(raw_value)
         for key in (
             "fare_amount", "toll_amount", "parking_amount", "transfer_amount", "fuel_amount", "other_amount"
         ):
-            if row.get(key, "").strip() == "":
+            if not (row.get(key) or "").strip():
                 row[key] = "0.00"
     service.create_many(rows, actor=actor)
     return len(rows)

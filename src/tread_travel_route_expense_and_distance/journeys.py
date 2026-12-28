@@ -25,6 +25,8 @@ class JourneyService:
             self.repository = SQLiteJourneyRepository(path)
 
     def create(self, payload: Mapping[str, Any], actor: str = "system") -> dict[str, Any]:
+        if not isinstance(payload, Mapping):
+            raise ValueError("journey payload must be a mapping")
         if "id" in payload or "created_at" in payload:
             raise ValueError("id and created_at are system-managed fields")
         journey = Journey.from_mapping(payload)
@@ -32,6 +34,8 @@ class JourneyService:
 
     def create_many(self, payloads: Iterable[Mapping[str, Any]], actor: str = "system") -> list[dict[str, Any]]:
         items = list(payloads)
+        if any(not isinstance(payload, Mapping) for payload in items):
+            raise ValueError("each journey payload must be a mapping")
         if any("id" in payload or "created_at" in payload for payload in items):
             raise ValueError("id and created_at are system-managed fields")
         journeys = [Journey.from_mapping(payload) for payload in items]
@@ -43,7 +47,11 @@ class JourneyService:
     def list(self, **filters: Any) -> list[dict[str, Any]]:
         return [journey.to_dict() for journey in self.repository.list(**filters)]
 
-    def update(self, journey_id: str, payload: Mapping[str, Any], actor: str = "system") -> dict[str, Any]:
+    def update(
+        self, journey_id: str, payload: Mapping[str, Any], actor: str = "system"
+    ) -> dict[str, Any]:
+        if not isinstance(payload, Mapping):
+            raise ValueError("journey payload must be a mapping")
         current = self.repository.get(journey_id)
         data = dict(payload)
         data["id"] = journey_id
