@@ -1,19 +1,37 @@
-﻿"""transit_fares module for TREAD_Travel_Route_Expense_And_Distance.
+"""Provider contract for optional fare integrations; no live provider is bundled."""
 
-Project purpose: Records the real cost of recurring journeys, including fares, tolls, parking and transfers, helping commuters compare practical travel options over time.
-
-This module is an extension point for the domain capability represented by
-its filename. Keep business rules here and expose stable functions to the
-service layer. Validate inputs at module boundaries.
-"""
 from __future__ import annotations
 
-def validate_payload(payload: dict) -> dict:
-    """Return a defensive copy of a non-empty mapping."""
-    if not isinstance(payload, dict) or not payload:
-        raise ValueError("payload must be a non-empty dictionary")
-    return dict(payload)
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from typing import Protocol
 
-def health_check() -> dict:
-    """Return a minimal status response."""
-    return {"module": "transit_fares", "status": "ok"}
+
+@dataclass(frozen=True, slots=True)
+class FareQuote:
+    provider: str
+    amount: Decimal
+    currency: str
+    quoted_at: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.provider, str) or not self.provider.strip():
+            raise ValueError("provider is required")
+        try:
+            amount = Decimal(str(self.amount))
+        except (InvalidOperation, ValueError, TypeError):
+            raise ValueError("fare amount must be numeric") from None
+        if not amount.is_finite() or amount < 0 or amount != amount.quantize(Decimal("0.01")):
+            raise ValueError("fare amount must be finite, non-negative, and have at most two decimals")
+        object.__setattr__(self, "amount", amount.quantize(Decimal("0.01")))
+        if not isinstance(self.currency, str) or len(self.currency) != 3 or not self.currency.isalpha():
+            raise ValueError("currency must be a three-letter code")
+        object.__setattr__(self, "currency", self.currency.upper())
+
+
+class FareQuoteProvider(Protocol):
+    """Implement this protocol when connecting a real, licensed fare source."""
+
+    def quote(self, origin: str, destination: str, mode: str, travel_date: date) -> FareQuote | None:
+        """Return a provider-backed quote or None when the route is unsupported."""

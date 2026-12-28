@@ -1,19 +1,5 @@
-﻿"""route_cost_comparison module for TREAD_Travel_Route_Expense_And_Distance.
+"""Compatibility imports for route cost comparison."""
 
-Project purpose: Records the real cost of recurring journeys, including fares, tolls, parking and transfers, helping commuters compare practical travel options over time.
+from tread_travel_route_expense_and_distance.services.route_cost_comparison import RouteOption, compare_route_options
 
-This module is an extension point for the domain capability represented by
-its filename. Keep business rules here and expose stable functions to the
-service layer. Validate inputs at module boundaries.
-"""
-from __future__ import annotations
-
-def validate_payload(payload: dict) -> dict:
-    """Return a defensive copy of a non-empty mapping."""
-    if not isinstance(payload, dict) or not payload:
-        raise ValueError("payload must be a non-empty dictionary")
-    return dict(payload)
-
-def health_check() -> dict:
-    """Return a minimal status response."""
-    return {"module": "route_cost_comparison", "status": "ok"}
+__all__ = ["RouteOption", "compare_route_options"]
