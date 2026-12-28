@@ -6,7 +6,8 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 import json
 import sqlite3
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 from ..models import COST_FIELDS, Journey
 from .database import SQLiteDatabase

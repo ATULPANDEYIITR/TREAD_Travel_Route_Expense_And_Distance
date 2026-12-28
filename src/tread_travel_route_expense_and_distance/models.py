@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 from uuid import uuid4
 import re
 
@@ -118,7 +119,7 @@ class Journey:
             raise ValueError("created_at must be a non-empty ISO timestamp")
 
     @classmethod
-    def from_mapping(cls, payload: Mapping[str, Any]) -> "Journey":
+    def from_mapping(cls, payload: Mapping[str, Any]) -> Journey:
         if not isinstance(payload, Mapping):
             raise ValueError("journey payload must be a mapping")
         allowed = {

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
-from typing import Any, Iterable, Mapping
+from collections.abc import Iterable, Mapping
+from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,7 +43,7 @@ class RouteOption:
             raise ValueError("duration_minutes must be a non-negative integer or null")
 
     @classmethod
-    def from_mapping(cls, value: Mapping[str, Any]) -> "RouteOption":
+    def from_mapping(cls, value: Mapping[str, Any]) -> RouteOption:
         if not isinstance(value, Mapping):
             raise ValueError("route option must be a mapping")
         total = value.get("total_cost")
