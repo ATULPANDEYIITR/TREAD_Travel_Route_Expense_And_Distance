@@ -1,18 +1,22 @@
-﻿[build-system]
+[build-system]
 requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tread_travel_route_expense_and_distance"
-version = "0.1.0"
-description = "Records the real cost of recurring journeys, including fares, tolls, parking and transfers, helping commuters compare practical travel options over time."
+name = "tread-travel-route-expense-and-distance"
+version = "0.2.0"
+description = "A local-first journey ledger and travel-cost analytics engine."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
+authors = [{name = "ATULPANDEYIITR"}]
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.6", "pip-audit>=2.7"]
+
+[project.scripts]
+tread = "tread_travel_route_expense_and_distance.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -20,3 +24,21 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.coverage.run]
+branch = true
+source = ["tread_travel_route_expense_and_distance"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+target-version = "py310"
+line-length = 110
+exclude = ["tests/test_journeys.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "UP"]
+ignore = ["E501"]
